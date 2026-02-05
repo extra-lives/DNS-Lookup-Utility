@@ -5,6 +5,7 @@ from typing import Iterable
 import dns.resolver
 import tkinter as tk
 from tkinter import ttk
+from tkinter import filedialog
 
 
 DEFAULT_TYPES: tuple[str, ...] = ("A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "SRV")
@@ -234,9 +235,26 @@ def run_gui() -> None:
     def on_dark_mode_toggle() -> None:
         apply_theme(dark_mode_var.get())
 
+    def on_save() -> None:
+        contents = output_box.get("1.0", "end-1c")
+        if not contents.strip():
+            return
+        path = filedialog.asksaveasfilename(
+            title="Save Output",
+            defaultextension=".txt",
+            filetypes=[("Text Files", "*.txt"), ("All Files", "*.*")],
+        )
+        if not path:
+            return
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(contents)
+
+    save_btn = ttk.Button(bottom_row, text="Save", command=on_save)
+    save_btn.pack(side="left")
+
     last_scanned_var = tk.StringVar(value="Last Scanned: -")
     last_scanned = ttk.Label(bottom_row, textvariable=last_scanned_var)
-    last_scanned.pack(side="left")
+    last_scanned.pack(side="left", padx=(12, 0))
 
     dark_mode = ttk.Checkbutton(
         bottom_row, text="Dark Mode", variable=dark_mode_var, command=on_dark_mode_toggle
